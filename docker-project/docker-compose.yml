@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+
+  service1:
+    build: ./service1-node
+    ports:
+      - "3001:3001"
+    networks:
+      - app-network
+
+  service2:
+    build: ./service2-python
+    ports:
+      - "3002:3002"
+    networks:
+      - app-network
+
+  service3:
+    build: ./service3-go
+    ports:
+      - "3003:3003"
+    networks:
+      - app-network
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - service1
+      - service2
+      - service3
+    networks:
+      - app-network
+
+networks:
+  app-network:
+
+volumes:
+  mysql-data:
